@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "rdnotes-chart.fullname" . }}-frontend
+  labels:
+    {{- include "rdnotes-chart.labels" . | nindent 4 }}
+    {{- printf "app.kubernetes.io/component: frontend" | nindent 4 }}
+spec:
+  replicas: {{ .Values.app.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "rdnotes-chart.selectorLabels" . | nindent 6 }}
+      {{- printf "app.kubernetes.io/component: frontend" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "rdnotes-chart.selectorLabels" . | nindent 8 }}
+        {{- printf "app.kubernetes.io/component: frontend" | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}-frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Values.frontend.service.targetPort }}
+              protocol: TCP
+          env:
+            - name: REACT_APP_BACKEND_URL
+              value: "http://{{ include "rdnotes-chart.fullname" . }}-web:8000"

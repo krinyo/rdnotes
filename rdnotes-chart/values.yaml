@@ -1,0 +1,39 @@
+# rdnotes-chart/values.yaml
+
+# General app settings
+app:
+  name: rdnotes
+  replicaCount: 1
+
+# Backend (web) settings
+web:
+  image:
+    # This should be your Docker Hub username and the image name
+    repository: mrakobes14881/rdnotes-backend
+    tag: "latest"
+  service:
+    type: NodePort
+    port: 8000
+    targetPort: 8000
+  #env:
+    # Database connection string, with Helm's templating
+    #DATABASE_URL: "postgresql://user:password@{{ .Release.Name }}-postgresql:5432/notes_db"
+
+# Database (PostgreSQL) settings
+postgresql:
+  enabled: true
+  auth:
+    username: user
+    password: password
+    database: notes_db
+
+# Frontend settings
+frontend:
+  image:
+    # Your Docker Hub username and image name for the frontend
+    repository: mrakobes14881/rdnotes-frontend
+    tag: "latest"
+  service:
+    type: NodePort
+    port: 3000
+    targetPort: 80 # Nginx listens on port 80

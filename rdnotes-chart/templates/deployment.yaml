@@ -1,0 +1,34 @@
+# rdnotes-chart/templates/deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "rdnotes-chart.fullname" . }}-web
+  labels:
+    {{- include "rdnotes-chart.selectorLabels" . | nindent 8 }}
+    {{- printf "app.kubernetes.io/component: web" | nindent 8 }}
+
+spec:
+  replicas: {{ .Values.app.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "rdnotes-chart.selectorLabels" . | nindent 6 }}
+      {{- printf "app.kubernetes.io/component: web" | nindent 6 }}
+
+  template: # <--- This line should be indented by 2 spaces
+    metadata:
+      labels:
+        {{- include "rdnotes-chart.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}-web
+          image: "{{ .Values.web.image.repository }}:{{ .Values.web.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Values.web.service.targetPort }}
+              protocol: TCP
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://user:password@{{ .Release.Name }}-postgresql:5432/notes_db"
